@@ -1,0 +1,33 @@
+#include <winver.h>
+#include <winuser.h>
+
+101 ICON "focusguard.ico"
+1 RT_MANIFEST "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "CompanyName",      "FocusGuard Lite"
+            VALUE "FileDescription",  "FocusGuard Lite - Single-Threaded C++20 Focus & Web Guard"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "FocusGuardLite"
+            VALUE "OriginalFilename", "FocusGuardLite.exe"
+            VALUE "ProductName",      "FocusGuard Lite"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

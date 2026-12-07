@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FocusGuard Lite</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app-shell no-anim" id="appShell" data-focusing="false" data-view="focus">
+    <div class="app-backdrop" aria-hidden="true">
+      <div class="backdrop-aura"></div>
+      <div class="backdrop-split-group">
+        <div class="backdrop-left-plane"></div>
+        <div class="backdrop-seam"></div>
+      </div>
+    </div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-star">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="fgBrandPrism" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06b6d4"/>
+                <stop offset="48%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#d946a8"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 1.5C13.3 8.1 15.9 10.7 22.5 12C15.9 13.3 13.3 15.9 12 22.5C10.7 15.9 8.1 13.3 1.5 12C8.1 10.7 10.7 8.1 12 1.5Z" fill="url(#fgBrandPrism)"/>
+          </svg>
+        </span>
+        <span class="brand-name">FocusGuard Lite</span>
+      </div>
+
+      <div class="top-bar-right">
+        <nav class="nav-tabs" id="navTabs" aria-label="主导航">
+          <button type="button" class="nav-tab active" data-view="focus">专注</button>
+          <button type="button" class="nav-tab" data-view="rules">网站规则 <span class="nav-badge" id="navRuleCount">0</span></button>
+          <button type="button" class="nav-tab" data-view="settings">守护与设置</button>
+          <div class="nav-indicator" id="navIndicator" aria-hidden="true"></div>
+        </nav>
+
+        <div class="top-right-tools">
+          <button type="button" class="icon-btn" id="themeToggleBtn" title="切换外观（跟随系统 / 浅色 / 暗夜）" aria-label="切换浅色或暗夜外观">
+            <svg id="themeToggleIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="viewport">
+      <!-- 页 1：专注剧场 -->
+      <section id="view-focus" class="view-panel view-focus active">
+        <aside class="preset-rail" aria-label="快捷场景">
+          <div class="rail-head">
+            <div class="rail-caption">
+              <span>快捷场景</span>
+              <span class="slot-counter">纯网页管控</span>
+            </div>
+          </div>
+
+          <div class="preset-wheel" id="presetWheel">
+            <div class="preset-list-inner" id="presetList">
+              <div class="preset-plate-shell" id="presetPlateShell" aria-hidden="true" hidden>
+                <div class="preset-plate-body"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail-footer">
+            <span class="rail-note">自动关分心标签 · 不扰其他页面</span>
+          </div>
+        </aside>
+
+        <div class="focus-stage">
+          <div class="stage-top">
+            <div class="mode-switch" id="homeModeSwitch" data-mode="blacklist" role="radiogroup" aria-label="网页管控模式">
+              <div class="mode-pill-shell" aria-hidden="true"><div class="mode-pill-body"></div></div>
+              <button type="button" class="mode-btn active" data-mode="blacklist">黑名单</button>
+              <button type="button" class="mode-btn" data-mode="whitelist">白名单</button>
+            </div>
+
+            <div class="toggle-group">
+              <button type="button" class="inline-toggle" id="lockChipBtn" title="开启后倒计时结束前无法取消或退出">
+                <span class="toggle-diamond"></span><span>不可取消</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-center">
+            <div class="hero-state-line" id="timerSub">准备就绪</div>
+
+            <div class="clock-wrap" id="clockWrap">
+              <div class="hero-clock" id="heroClock">
+                <button type="button" class="clock-seg-btn" id="clockHourBtn" title="点击编辑小时（0~12）">00</button><span class="clock-colon">:</span><button type="button" class="clock-seg-btn" id="clockMinBtn" title="点击编辑分钟（0~59）">30</button><span class="clock-sec-tail" id="clockSecTail" hidden>:00</span>
+              </div>
+              <span class="clock-unit-tag">小时 : 分钟</span>
+
+              <div class="clock-editor" id="clockEditor" hidden>
+                <span class="clock-input-box">
+                  <input class="clock-input" id="clockHourInput" type="text" inputmode="numeric" maxlength="2" value="00" autocomplete="off" spellcheck="false" aria-label="小时">
+                </span>
+                <span class="clock-edit-colon" aria-hidden="true">:</span>
+                <span class="clock-input-box">
+                  <input class="clock-input" id="clockMinInput" type="text" inputmode="numeric" maxlength="2" value="30" autocomplete="off" spellcheck="false" aria-label="分钟">
+                </span>
+                <span class="clock-edit-meta">小时 : 分钟 · Enter 确认</span>
+              </div>
+            </div>
+
+            <button type="button" class="rule-summary-link" id="summaryLinkBtn">
+              <span id="summaryText">正在加载网站规则...</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+            </button>
+
+            <div class="live-telemetry" id="liveTelemetry" hidden>
+              <span id="activeStatsText">已关闭 0 个分心标签页</span>
+              <button type="button" class="telemetry-btn" id="toggleLogBtn">查看记录</button>
+            </div>
+            <div class="inline-log-box" id="activeLogDrawer" hidden></div>
+          </div>
+
+          <div class="judgment-block">
+            <div class="judgment-rail" id="judgmentRail" role="slider" aria-label="专注时长" aria-valuemin="15" aria-valuemax="120" aria-valuenow="30" tabindex="0">
+              <div class="drag-bubble" id="dragBubble">30 分钟</div>
+              <div class="judgment-track">
+                <div class="judgment-fill" id="judgmentFill"></div>
+                <div class="judgment-thumb" id="judgmentThumb"></div>
+              </div>
+            </div>
+            <div class="judgment-subrow">
+              <div class="judgment-ticks" id="judgmentTicks"></div>
+              <div class="focus-progress-meta">
+                <span id="focusElapsedLbl">已专注 00:00</span>
+                <span class="focus-pct-tag" id="focusPctLbl">剩余 100%</span>
+                <span id="focusEndEtaLbl">预计 --:-- 结束</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-cta-row">
+            <div class="cta-shell" id="ctaShell">
+              <button type="button" class="cta-hit" id="primaryCtaBtn">
+                <span class="cta-surface">
+                  <svg id="ctaIcon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5L13.5 8L4 13.5V2.5Z"/></svg>
+                  <span id="ctaLabel">开始 30 分钟专注</span>
+                </span>
+              </button>
+            </div>
+            <span class="cta-hint" id="ctaHint">Space 快捷启停 · ↑↓ 切换场景</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 页 2：纯网站规则管理 -->
+      <section id="view-rules" class="view-panel view-sub">
+        <div class="sub-inner">
+          <div class="sub-head">
+            <div>
+              <h1 class="sub-title" id="rulesTitle">黑名单网站</h1>
+              <p class="sub-desc" id="rulesSubtitle">开启开关的网站将在专注期间自动关闭对应标签页；黑白名单独立存储，不影响浏览器其余标签与桌面软件。</p>
+            </div>
+            <div class="mode-switch" id="rulesModeSwitch" data-mode="blacklist" role="radiogroup" aria-label="切换网站规则模式">
+              <div class="mode-pill-shell" aria-hidden="true"><div class="mode-pill-body"></div></div>
+              <button type="button" class="mode-btn active" data-mode="blacklist">黑名单</button>
+              <button type="button" class="mode-btn" data-mode="whitelist">白名单</button>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <input id="webUrlInput" class="toolbar-input" type="text" placeholder="输入域名或粘贴任意网页链接，例如 bilibili.com 或 github.com/docs" autocomplete="off">
+            <button type="button" class="tool-btn primary" id="addWebBtn">添加网站</button>
+          </div>
+
+          <div id="urlAssist" class="url-assist" hidden>
+            <span id="urlPreviewLine"></span>
+            <div id="scopeRow" class="scope-group">
+              <button type="button" class="scope-chip active" data-scope="domain">整站</button>
+              <button type="button" class="scope-chip" data-scope="path">此路径</button>
+              <button type="button" class="scope-chip" data-scope="exact">仅此页</button>
+            </div>
+          </div>
+
+          <div id="quickSitesRow" class="quick-sites"></div>
+          <div id="webList" class="rule-list"></div>
+        </div>
+      </section>
+
+      <!-- 页 3：守护与设置 -->
+      <section id="view-settings" class="view-panel view-sub">
+        <div class="sub-inner">
+          <div class="sub-head">
+            <div>
+              <h1 class="sub-title">守护与设置</h1>
+              <p class="sub-desc">纯单线程事件驱动网页管控 · 免管理员权限 · 不改注册表、不改 hosts、不干扰桌面软件。</p>
+            </div>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-box"><strong class="stat-num" id="statTotalMins">0</strong><span class="stat-lbl">累计专注分钟</span></div>
+            <div class="stat-box"><strong class="stat-num" id="statTotalSessions">0</strong><span class="stat-lbl">完成专注次数</span></div>
+            <div class="stat-box"><strong class="stat-num" id="statTotalBlocks">0</strong><span class="stat-lbl">关闭分心标签</span></div>
+          </div>
+
+          <div class="settings-grid">
+            <div>
+              <h2 class="sec-heading">外观与光学色散</h2>
+              <div class="kv-row">
+                <span class="kv-k">深浅模式</span>
+                <div class="theme-seg-group" id="themeModeGroup" role="radiogroup" aria-label="深浅外观">
+                  <button type="button" class="theme-seg active" data-theme="system">跟随系统</button>
+                  <button type="button" class="theme-seg" data-theme="light">浅色</button>
+                  <button type="button" class="theme-seg" data-theme="dark">暗夜</button>
+                </div>
+              </div>
+              <div class="kv-row">
+                <span class="kv-k">棱镜色调</span>
+                <div class="swatch-row" id="seedSwatches">
+                  <button type="button" class="swatch active" data-seed="#2563eb" style="--sw:linear-gradient(135deg,#06b6d4,#2563eb,#d946a8)" title="极光棱镜"></button>
+                  <button type="button" class="swatch" data-seed="#0891b2" style="--sw:linear-gradient(135deg,#06b6d4,#0ea5e9,#38bdf8)" title="冰青光束"></button>
+                  <button type="button" class="swatch" data-seed="#7c3aed" style="--sw:linear-gradient(135deg,#6366f1,#7c3aed,#c084fc)" title="星云紫罗"></button>
+                  <button type="button" class="swatch" data-seed="#d946a8" style="--sw:linear-gradient(135deg,#7c3aed,#d946a8,#fb7185)" title="暮光玫瑰"></button>
+                </div>
+              </div>
+
+              <h2 class="sec-heading mt-sec">纯网页轻守护引擎</h2>
+              <div class="kv-row stack-row">
+                <div class="kv-meta">
+                  <span class="kv-v">单线程用户态网址感知（已就绪）</span>
+                  <span class="kv-desc">仅监测 Edge / Chrome / Firefox 等浏览器地址栏（UIA 剪枝 BFS + 标题兜底），命中即仅关闭当前分心标签页（保留其他工作标签正常使用），自动放行新标签页与网址输入过程。</span>
+                </div>
+              </div>
+              <div class="kv-row stack-row">
+                <div class="kv-meta">
+                  <span class="kv-v">本地配置目录</span>
+                  <span class="kv-desc mono-path" id="dataDirLabel">-</span>
+                </div>
+                <div class="kv-actions">
+                  <button type="button" class="quiet-action accent" id="openDataDirBtn">打开目录</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="sec-heading">最近专注记录</h2>
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast-shell" id="toastShell" role="status" aria-live="polite">
+      <div class="toast-body"><span id="toastText"></span></div>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>
