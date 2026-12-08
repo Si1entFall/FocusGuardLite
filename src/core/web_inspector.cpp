@@ -52,6 +52,23 @@ bool is_address_bar_name(const std::string& name_lower) {
            name_lower.find("location") != std::string::npos;
 }
 
+bool is_local_file_url(const std::string& raw) {
+    std::string s = trim_ascii(raw);
+    if (s.size() < 3 || s.size() > 2048) return false;
+    if (s.find('\n') != std::string::npos || s.find('\r') != std::string::npos ||
+        s.find('\t') != std::string::npos) {
+        return false;
+    }
+    std::string low = to_lower_ascii(s);
+    if (low.rfind("file://", 0) == 0) return s.size() > 7;
+    // Edge / Chrome 地址栏未聚焦时会隐藏 file:///，直接显示 C:/... 或 D:\... 裸盘符路径
+    const bool drive_letter = (low[0] >= 'a' && low[0] <= 'z');
+    if (drive_letter && s[1] == ':' && (s[2] == '/' || s[2] == '\\')) return true;
+    // Windows UNC 本地/局域网文件路径（\\server\share\...）
+    if (s.rfind("\\\\", 0) == 0) return s.size() > 3;
+    return false;
+}
+
 } // namespace
 
 WebInspector::~WebInspector() {
@@ -72,10 +89,11 @@ bool WebInspector::is_browser_exe(const std::string& exe_name) {
 }
 
 bool WebInspector::is_internal_browser_url(const std::string& url) {
+    if (is_local_file_url(url)) return true;
     std::string low = to_lower_ascii(trim_ascii(url));
     static const char* kPrefixes[] = {
         "edge://", "chrome://", "about:", "brave://", "vivaldi://", "opera://", "arc://",
-        "chrome-extension://", "file://"
+        "chrome-extension://"
     };
     for (const char* pre : kPrefixes) {
         if (low.rfind(pre, 0) == 0) return true;
@@ -105,12 +123,12 @@ bool WebInspector::looks_like_url(const std::string& text) {
         s.find('\t') != std::string::npos) {
         return false;
     }
-    std::string low = to_lower_ascii(s);
-    // 本地文件（如浏览器打开的本地 HTML/PDF）路径中可能含未编码空格，须放行识别以便统一豁免
-    if (low.rfind("file://", 0) == 0) return s.size() > 7;
+    // 本地文件（含 Edge/Chrome 隐藏 file:/// 后的 C:/... 或带空格/中文路径）直接放行识别以便统一豁免
+    if (is_local_file_url(s)) return true;
     if (s.find(' ') != std::string::npos) return false;
     if (is_internal_browser_url(s)) return true;
 
+    std::string low = to_lower_ascii(s);
     if (low.rfind("http://", 0) == 0 || low.rfind("https://", 0) == 0) {
         ParsedUrl p = parse_user_url(s, UrlScope::ExactUrl);
         return p.valid;
@@ -195,8 +213,8 @@ BrowserProbe WebInspector::query_address_bar_uia(HWND hwnd) {
     std::deque<Node> queue;
     queue.push_back({root, 0});
 
-    constexpr int kMaxDepth = 9;
-    constexpr int kMaxVisited = 180;
+    constexpr int kMaxDepth = 12;
+    constexpr int kMaxVisited = 260;
     int visited = 0;
     std::string fallback_url;
 

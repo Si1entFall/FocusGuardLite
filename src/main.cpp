@@ -115,8 +115,9 @@ int run_self_tests() {
     t.check(!wm.match_browser("", "线性代数笔记 - Microsoft Edge").matched,
             "WebRuleMatcher strips browser suffix & avoids brand stem collision");
     t.check(!wm.match_browser("edge://history", "历史记录 - 哔哩哔哩 - Microsoft Edge").matched &&
-            !wm.match_browser("file:///E:/notes/bilibili_notes.html", "哔哩哔哩笔记 - Microsoft Edge").matched,
-            "WebRuleMatcher skips title fallback for internal browser & local file:// URLs");
+            !wm.match_browser("file:///E:/notes/bilibili_notes.html", "哔哩哔哩笔记 - Microsoft Edge").matched &&
+            !wm.match_browser("C:/Users/demo/bilibili_notes.html", "哔哩哔哩笔记 - Microsoft Edge").matched,
+            "WebRuleMatcher skips title fallback for internal browser & local file paths");
     const IRuleMatcher& poly_matcher = wm;
     t.check(poly_matcher.match("https://space.bilibili.com/99").matched &&
             poly_matcher.match("高数复习 - 哔哩哔哩 - Microsoft Edge").matched &&
@@ -138,8 +139,12 @@ int run_self_tests() {
             WebInspector::looks_like_url("about:blank") &&
             WebInspector::looks_like_url("file:///E:/demo/index.html") &&
             WebInspector::looks_like_url("file:///E:/My Notes/实验报告.html") &&
-            !WebInspector::looks_like_url("file://"),
-            "WebInspector accepts real URLs, bare IPv4 hosts, internal schemes, and local file:// paths");
+            WebInspector::looks_like_url("C:/Users/demo/local%20test/index.html") &&
+            WebInspector::looks_like_url("E:\\My Notes\\实验报告.html") &&
+            WebInspector::looks_like_url("\\\\fileserver\\docs\\index.html") &&
+            !WebInspector::looks_like_url("file://") &&
+            !WebInspector::looks_like_url("c:bilibili.com"),
+            "WebInspector accepts real URLs, bare IPv4, internal schemes, and local file/drive paths");
     t.check(!WebInspector::looks_like_url("hello world") &&
             !WebInspector::looks_like_url("3.14") &&
             !WebInspector::looks_like_url("999.1.2.3") &&
@@ -163,6 +168,7 @@ int run_self_tests() {
             "WebRuleMatcher title fallback enforces host dot/hyphen boundaries");
     t.check(FocusEngine::should_exempt_whitelist_browser({"edge://newtab", false}, "新标签页 - Microsoft Edge") &&
             FocusEngine::should_exempt_whitelist_browser({"file:///E:/My Notes/index.html", false}, "本地预览 - Microsoft Edge") &&
+            FocusEngine::should_exempt_whitelist_browser({"C:/Users/demo/index.html", false}, "本地预览 - Microsoft Edge") &&
             FocusEngine::should_exempt_whitelist_browser({"", false}, "New Tab - Google Chrome") &&
             FocusEngine::should_exempt_whitelist_browser({"", false}, "新标签页 - Profile 1 - Microsoft Edge") &&
             FocusEngine::should_exempt_whitelist_browser({"", true}, "gith - Microsoft Edge") &&
