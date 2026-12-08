@@ -74,7 +74,8 @@ bool WebInspector::is_browser_exe(const std::string& exe_name) {
 bool WebInspector::is_internal_browser_url(const std::string& url) {
     std::string low = to_lower_ascii(trim_ascii(url));
     static const char* kPrefixes[] = {
-        "edge://", "chrome://", "about:", "brave://", "vivaldi://", "opera://", "arc://", "chrome-extension://"
+        "edge://", "chrome://", "about:", "brave://", "vivaldi://", "opera://", "arc://",
+        "chrome-extension://", "file://"
     };
     for (const char* pre : kPrefixes) {
         if (low.rfind(pre, 0) == 0) return true;
@@ -100,13 +101,16 @@ bool WebInspector::is_new_tab_title(const std::string& clean_title) {
 bool WebInspector::looks_like_url(const std::string& text) {
     std::string s = trim_ascii(text);
     if (s.empty() || s.size() > 2048) return false;
-    if (s.find(' ') != std::string::npos || s.find('\n') != std::string::npos ||
-        s.find('\r') != std::string::npos || s.find('\t') != std::string::npos) {
+    if (s.find('\n') != std::string::npos || s.find('\r') != std::string::npos ||
+        s.find('\t') != std::string::npos) {
         return false;
     }
+    std::string low = to_lower_ascii(s);
+    // 本地文件（如浏览器打开的本地 HTML/PDF）路径中可能含未编码空格，须放行识别以便统一豁免
+    if (low.rfind("file://", 0) == 0) return s.size() > 7;
+    if (s.find(' ') != std::string::npos) return false;
     if (is_internal_browser_url(s)) return true;
 
-    std::string low = to_lower_ascii(s);
     if (low.rfind("http://", 0) == 0 || low.rfind("https://", 0) == 0) {
         ParsedUrl p = parse_user_url(s, UrlScope::ExactUrl);
         return p.valid;

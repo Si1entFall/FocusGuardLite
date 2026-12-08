@@ -114,8 +114,9 @@ int run_self_tests() {
             "strip_browser_title_suffix strips English Edge multi-tab & profile suffixes");
     t.check(!wm.match_browser("", "线性代数笔记 - Microsoft Edge").matched,
             "WebRuleMatcher strips browser suffix & avoids brand stem collision");
-    t.check(!wm.match_browser("edge://history", "历史记录 - 哔哩哔哩 - Microsoft Edge").matched,
-            "WebRuleMatcher skips title fallback for internal browser URLs");
+    t.check(!wm.match_browser("edge://history", "历史记录 - 哔哩哔哩 - Microsoft Edge").matched &&
+            !wm.match_browser("file:///E:/notes/bilibili_notes.html", "哔哩哔哩笔记 - Microsoft Edge").matched,
+            "WebRuleMatcher skips title fallback for internal browser & local file:// URLs");
     const IRuleMatcher& poly_matcher = wm;
     t.check(poly_matcher.match("https://space.bilibili.com/99").matched &&
             poly_matcher.match("高数复习 - 哔哩哔哩 - Microsoft Edge").matched &&
@@ -134,8 +135,11 @@ int run_self_tests() {
             WebInspector::looks_like_url("115.156.107.145:8080/course") &&
             WebInspector::looks_like_url("edge://newtab") &&
             WebInspector::looks_like_url("chrome://newtab") &&
-            WebInspector::looks_like_url("about:blank"),
-            "WebInspector accepts real URLs, bare IPv4 hosts, and internal browser schemes");
+            WebInspector::looks_like_url("about:blank") &&
+            WebInspector::looks_like_url("file:///E:/demo/index.html") &&
+            WebInspector::looks_like_url("file:///E:/My Notes/实验报告.html") &&
+            !WebInspector::looks_like_url("file://"),
+            "WebInspector accepts real URLs, bare IPv4 hosts, internal schemes, and local file:// paths");
     t.check(!WebInspector::looks_like_url("hello world") &&
             !WebInspector::looks_like_url("3.14") &&
             !WebInspector::looks_like_url("999.1.2.3") &&
@@ -158,11 +162,12 @@ int run_self_tests() {
             !ip_wm.match_browser("", "not-115.156.107.145 - Microsoft Edge").matched,
             "WebRuleMatcher title fallback enforces host dot/hyphen boundaries");
     t.check(FocusEngine::should_exempt_whitelist_browser({"edge://newtab", false}, "新标签页 - Microsoft Edge") &&
+            FocusEngine::should_exempt_whitelist_browser({"file:///E:/My Notes/index.html", false}, "本地预览 - Microsoft Edge") &&
             FocusEngine::should_exempt_whitelist_browser({"", false}, "New Tab - Google Chrome") &&
             FocusEngine::should_exempt_whitelist_browser({"", false}, "新标签页 - Profile 1 - Microsoft Edge") &&
             FocusEngine::should_exempt_whitelist_browser({"", true}, "gith - Microsoft Edge") &&
             !FocusEngine::should_exempt_whitelist_browser({"https://bilibili.com", false}, "哔哩哔哩"),
-            "FocusEngine exempts whitelist New Tab / custom profile / internal / editing address bar");
+            "FocusEngine exempts whitelist New Tab / custom profile / internal / file:// / editing address bar");
 
     // 5. ConfigStore 原子读写往返与防 int32 截断
     Json ovf = {
