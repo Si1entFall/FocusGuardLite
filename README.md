@@ -46,7 +46,11 @@ Windows 单线程纯网页专注管控工具（C++20 + Win32 + WebView2 + 原生
 
 ### 一键构建与自检
 
-在项目根目录打开 PowerShell：
+**方式一：直接双击 `build.bat`（推荐，无需配置 PowerShell 执行策略）**
+- 双击 `build.bat`：自动探测 MSYS2 UCRT64 工具链，一键编译并启动 `build\FocusGuardLite.exe`
+- 命令行参数：`build.bat build`（仅编译）/ `build.bat test`（编译并自检）/ `build.bat run`（编译并启动）
+
+**方式二：在项目根目录使用 PowerShell 执行 `build.ps1`**
 
 ```powershell
 # 仅编译，生成 build\FocusGuardLite.exe
@@ -79,7 +83,8 @@ Windows 单线程纯网页专注管控工具（C++20 + Win32 + WebView2 + 原生
 
 ```text
 FocusGuard_Lite/
-├── build.ps1                         # 一键编译与自检脚本（严格告警 -Werror）
+├── build.bat                         # 双击一键编译/自检/启动批处理（自动探测 MSYS2 UCRT64）
+├── build.ps1                         # PowerShell 编译与自检脚本（严格告警 -Werror）
 ├── LICENSE                           # MIT 开源协议
 ├── README.md                         # 项目说明
 ├── src/
